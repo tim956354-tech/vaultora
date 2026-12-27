@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, refresh, toast, type User } from "./api";
+import { api, logout, refresh, toast, type User } from "./api";
 import { useSearchParams } from "react-router-dom";
 export type Space = {
   id: number;
@@ -69,6 +69,7 @@ export function useSpaces(me: User) {
         {document.title === "Vaultora" && (
           <button onClick={() => create(true)}>Personal drive</button>
         )}
+        <button onClick={logout}>Sign out</button>
       </section>
     </main>
   );

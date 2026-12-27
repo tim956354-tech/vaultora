@@ -52,7 +52,7 @@ export async function hash(p: string, s = randomBytes(16).toString("hex")) {
   return s + "." + key.toString("hex");
 }
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
-const cookieName = "sid" + new URL(origin).port;
+const cookieName = "vaultora-sid" + new URL(origin).port;
 const sessionKey = (r: Request) =>
   digest(parseCookie(r.headers.cookie || "")[cookieName] || "");
 app.disable("x-powered-by");
@@ -93,6 +93,15 @@ api.use(
 api.get("/health", async (_, s) => {
   await db.$queryRaw`SELECT 1`;
   s.json({ ok: true });
+});
+api.use((r, _, next) => {
+  if (
+    ["POST", "PATCH", "PUT"].includes(r.method) &&
+    !r.is("multipart/form-data") &&
+    (!r.body || typeof r.body !== "object" || Array.isArray(r.body))
+  )
+    fail(400, "Send an object");
+  next();
 });
 api.get("/config", (_, s) => s.json({ demo }));
 api.post(

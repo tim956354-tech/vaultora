@@ -33,6 +33,9 @@ function Auth() {
         "auth/" + (!values ? "demo" : signup ? "register" : "login"),
         values || {},
       );
+      qc.removeQueries({
+        predicate: (q) => q.queryKey[0] !== "me" && q.queryKey[0] !== "config",
+      });
       await qc.invalidateQueries({ queryKey: ["me"] });
     } catch (e) {
       problem(e);

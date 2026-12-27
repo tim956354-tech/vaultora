@@ -57,3 +57,51 @@ test("isolates items, validates content and revokes capability links", async () 
   await request(app).get(url).expect(404);
   expect(await db.share.count({ where: { itemId: item.id } })).toBe(0);
 });
+test("team viewer can inspect but cannot alter files or issue public links", async () => {
+  const a = client(),
+    b = client(),
+    email = crypto.randomUUID() + "@example.test";
+  for (const u of [a, b])
+    await u
+      .post("/api/auth/register")
+      .send({
+        name: "Viewer",
+        email: u === b ? email : crypto.randomUUID() + "@example.test",
+        password: crypto.randomUUID(),
+      })
+      .expect(200);
+  const spaceId = (await a.post("/api/spaces").send({ name: "Prints" })).body
+    .id;
+  const invite = (
+    await a.post("/api/invite").send({ role: "Viewer", spaceId, email })
+  ).body;
+  await b.post("/api/accept").send({ id: invite.id }).expect(200);
+  const folder = (await a.post("/api/items").send({ name: "Proofs", spaceId }))
+    .body.id;
+  const target = "/api/items/" + folder;
+  await b.get("/api/library/" + spaceId).expect(200);
+  await b.patch(target).send({ trashed: true }).expect(403);
+  await b
+    .post(target + "/share")
+    .send({ hours: 3 })
+    .expect(403);
+  const child = (
+    await a.post("/api/items").send({ spaceId, name: "Final", parent: folder })
+  ).body.id;
+  await a.patch(target).send({ parent: child }).expect(400);
+  await a.patch(target).send({ trashed: true }).expect(400);
+  const file = (
+    await a
+      .post("/api/items")
+      .field("spaceId", spaceId)
+      .attach("file", Buffer.from("copy"), "draft.txt")
+  ).body.id;
+  const { url } = (
+    await a.post("/api/items/" + file + "/share").send({ hours: 3 })
+  ).body;
+  await db.share.updateMany({
+    where: { itemId: file },
+    data: { expires: new Date(0) },
+  });
+  await request(app).get(url).expect(404);
+});

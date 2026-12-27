@@ -79,6 +79,14 @@ api.post("/items", upload, async (r, s) => {
   }
   const f = r.file && (await inspect(r.file));
   const title = f?.name || label.parse(name);
+  if (replace && f) {
+    const last = await db.version.findFirstOrThrow({
+      where: { itemId: replace },
+      orderBy: { id: "desc" },
+    });
+    if (last.mime !== f.mime)
+      fail(415, "Choose the same file type as the original");
+  }
   const version = f && (await put(f.bytes, f.mime));
   try {
     const saved = replace
@@ -96,7 +104,7 @@ api.post("/items", upload, async (r, s) => {
             versions: version ? { create: version } : undefined,
           },
         });
-    s.json(saved);
+    s.json({ id: saved.id, name: saved.name, kind: saved.kind });
     void record(
       spaceId,
       s,
