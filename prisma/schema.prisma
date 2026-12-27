@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  name        String
+  hash        String
+  role        String    @default("Member")
+  sessions    Session[]
+  memberships Member[]
+}
+
+model Session {
+  digest  String   @id
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime
+
+  @@index([userId])
+  @@index([expires])
+}
+
+model Space {
+  id      Int      @id @default(autoincrement())
+  name    String
+  members Member[]
+  invites Invite[]
+  private Boolean  @default(false)
+}
+
+model Member {
+  spaceId Int
+  userId  Int
+  role    String
+  space   Space  @relation(fields: [spaceId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@id([spaceId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  id      Int    @id @default(autoincrement())
+  email   String
+  spaceId Int
+  space   Space  @relation(fields: [spaceId], references: [id])
+  role    String
+
+  @@unique([spaceId, email])
+  @@index([email])
+}
+
+model Item {
+  id       Int       @id @default(autoincrement())
+  spaceId  Int
+  parent   Int?
+  name     String
+  kind     String
+  url      String?
+  tags     String[]  @default([])
+  category String    @default("")
+  trashed  Boolean   @default(false)
+  updated  DateTime  @updatedAt
+  versions Version[]
+  stars    Star[]
+  shares   Share[]
+
+  @@index([spaceId, trashed, parent])
+  @@index([parent])
+}
+
+model Version {
+  id     Int      @id @default(autoincrement())
+  itemId Int
+  item   Item     @relation(fields: [itemId], references: [id])
+  object String
+  size   Int
+  mime   String
+  time   DateTime @default(now())
+
+  @@index([itemId, id])
+}
+
+model Star {
+  userId Int
+  itemId Int
+  item   Item @relation(fields: [itemId], references: [id])
+
+  @@id([itemId, userId])
+  @@index([userId])
+}
+
+model Share {
+  digest  String   @id
+  expires DateTime
+  itemId  Int
+  item    Item     @relation(fields: [itemId], references: [id])
+
+  @@index([itemId])
+}
+
+model Activity {
+  id      Int      @id @default(autoincrement())
+  spaceId Int
+  actor   String
+  action  String
+  time    DateTime @default(now())
+
+  @@index([spaceId, id])
+}
