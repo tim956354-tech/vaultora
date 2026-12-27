@@ -1,0 +1,45 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: review
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/review
+      DEMO: "true"
+      PORT: "4412"
+      ORIGIN: http://127.0.0.1:4412
+      S3_ENDPOINT: http://127.0.0.1:8333
+      S3_KEY: vaultora
+      S3_BUCKET: vaultora
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: echo "DEMO_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - run: |
+          secret=$(openssl rand -hex 24)
+          echo "S3_SECRET=$secret" >> "$GITHUB_ENV"
+          docker run --detach -p 127.0.0.1:8333:8333 -e AWS_ACCESS_KEY_ID=vaultora -e AWS_SECRET_ACCESS_KEY="$secret" chrislusf/seaweedfs:4.59 mini -dir=/data -bucket=vaultora
+      - run: npm ci
+      - run: npm run generate
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run migrate
+      - run: npm run seed
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

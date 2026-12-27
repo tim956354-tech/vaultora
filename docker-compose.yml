@@ -1,0 +1,52 @@
+services:
+  keys:
+    image: node:24-bookworm-slim
+    volumes: ["keys:/keys"]
+    command: ["node","-e","const f=require('fs'); for(const name of ['db','demo','store']) if(!f.existsSync('/keys/'+name)) f.writeFileSync('/keys/'+name,require('crypto').randomBytes(24).toString('hex'))"]
+  db:
+    image: postgres:17
+    depends_on:
+      keys: {condition: service_completed_successfully}
+    volumes: ["pg:/var/lib/postgresql/data","keys:/keys:ro"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /keys/db
+      POSTGRES_DB: vaultora
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d vaultora"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    depends_on:
+      keys: {condition: service_completed_successfully}
+    volumes: ["objects:/data","keys:/keys:ro"]
+    entrypoint: ["/bin/sh","-c","export AWS_ACCESS_KEY_ID=vaultora AWS_SECRET_ACCESS_KEY=$$(cat /keys/store); exec weed mini -dir=/data -bucket=vaultora"]
+  app:
+    build: .
+    ports: ["127.0.0.1:4412:4412"]
+    volumes: ["keys:/keys:ro"]
+    depends_on:
+      db: {condition: service_healthy}
+      storage: {condition: service_started}
+    environment:
+      PORT: "4412"
+      ORIGIN: http://127.0.0.1:4412
+      DEMO: "true"
+      S3_ENDPOINT: http://storage:8333
+      S3_KEY: vaultora
+      S3_BUCKET: vaultora
+    command:
+      - sh
+      - -ec
+      - |
+        export DATABASE_URL="postgresql://postgres:$$(cat /keys/db)@db:5432/vaultora"
+        export DEMO_PASSWORD=$$(cat /keys/demo)
+        export S3_SECRET=$$(cat /keys/store)
+        npm run migrate
+        npm run seed
+        exec node --import tsx server/start.ts
+volumes:
+  keys:
+  pg:
+  objects:
