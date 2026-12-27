@@ -11,6 +11,7 @@
     "migrate": "prisma migrate deploy",
     "seed": "tsx server/seed.ts",
     "build": "vite build",
+    "build:pages": "vite build --mode pages --base=/vaultora/ --outDir dist-pages",
     "start": "tsx server/start.ts",
     "dev": "tsx watch server/start.ts",
     "lint": "eslint .",

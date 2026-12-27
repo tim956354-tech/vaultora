@@ -2,6 +2,12 @@
 
 A private team library with immutable file versions, scoped downloads and time-limited sharing.
 
+[**Open the interactive demo →**](https://tim956354-tech.github.io/vaultora/)
+
+The GitHub Pages edition runs in your browser using sample data and IndexedDB. Changes stay on this device. Use Reset to start over. Try a file upload, a new version and a restore. Public sharing and cloud storage require the server.
+
+Build this edition with `npm run build:pages`. The default build below uses the full Express API and PostgreSQL.
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-336791)
 
 ![Desktop session](docs/screenshots/1366.png)

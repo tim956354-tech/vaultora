@@ -96,7 +96,7 @@ small,
   filter: brightness(0.9);
 }
 .gate {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--bar, 0px));
   display: grid;
   place-items: center;
   background: var(--wash);
@@ -205,7 +205,7 @@ tr:hover td {
 }
 .drive {
   display: flex;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--bar, 0px));
 }
 aside {
   background: var(--wash);
@@ -216,7 +216,7 @@ aside {
   flex-direction: column;
   gap: 6px;
   border-right: 1px solid var(--line);
-  height: 100dvh;
+  height: calc(100dvh - var(--bar, 0px));
   position: sticky;
   top: 0;
   overflow: auto;
@@ -519,4 +519,62 @@ article > button:last-child {
   .tiles article {
     contain-intrinsic-size: auto 155px;
   }
+}
+
+body:has(.portfolio-bar) {
+  --bar: 36px;
+}
+.portfolio-bar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 clamp(10px, 2vw, 32px);
+  font-size: 13px;
+  background: #19212a;
+  color: white;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.portfolio-bar span {
+  color: #d7dfe6;
+  margin-right: auto;
+}
+.portfolio-bar button,
+.portfolio-bar a {
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  border-radius: 4px;
+  font-weight: 550;
+}
+.portfolio-bar button:hover,
+.portfolio-bar a:hover {
+  background: #3b4750;
+}
+.portfolio-bar svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 540px) {
+  .portfolio-bar {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .portfolio-bar strong {
+    display: none;
+  }
+}
+body:has(.portfolio-bar) .properties {
+  top: var(--bar);
+}
+body:has(.portfolio-bar) .portfolio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+body:has(.portfolio-bar) .drive aside {
+  top: var(--bar);
 }

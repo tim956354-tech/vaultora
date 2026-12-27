@@ -4,6 +4,7 @@ export default [
   {
     ignores: [
       "dist/**",
+      "dist-pages/**",
       "generated/**",
       "test-results/**",
       "playwright-report/**",

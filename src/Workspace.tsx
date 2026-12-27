@@ -23,7 +23,13 @@ import {
   ChevronRight,
   Plus,
 } from "lucide-react";
-type Version = { id: number; mime: string; size: number; time: string };
+type Version = {
+  url?: string;
+  id: number;
+  mime: string;
+  size: number;
+  time: string;
+};
 type Entry = {
   id: number;
   parent: number | null;
@@ -52,11 +58,11 @@ const date = (d: string) =>
 const tabs = ["All files", "Favorites", "Trash", "Activity", "People"];
 const icons = [Cloud, Star, Trash2, Clock, Users];
 function download(i: Entry) {
-  return "/api/download/" + i.id;
+  return i.versions[0]?.url || "/api/download/" + i.id;
 }
 function Preview({ item: i, large = false }: { item: Entry; large?: boolean }) {
   const mime = i.versions[0]?.mime || "",
-    url = download(i) + "?preview=1";
+    url = i.versions[0]?.url || download(i) + "?preview=1";
   if (i.kind === "folder")
     return (
       <svg viewBox="0 0 64 50" className="folder" aria-hidden="true">
@@ -181,6 +187,11 @@ export default function Workspace({ me }: { me: User }) {
         if (parent) body.set("parent", String(parent));
         if (replace) body.set("replace", String(replace));
         body.set("file", file);
+        if (import.meta.env.MODE === "pages") {
+          await api("items", body);
+          set(Math.round(((queue.indexOf(file) + 1) * 100) / queue.length));
+          continue;
+        }
         await new Promise<void>((ok, bad) => {
           const req = new XMLHttpRequest();
           req.open("POST", "/api/items");
@@ -217,7 +228,12 @@ export default function Workspace({ me }: { me: User }) {
       </a>
       <aside className={menu ? "show" : ""}>
         <h2>
-          <img width="34" height="34" alt="" src="/logo.svg" />
+          <img
+            width="34"
+            height="34"
+            alt=""
+            src={import.meta.env.BASE_URL + "logo.svg"}
+          />
           Vaultora
           <button
             className="mobile"
@@ -267,10 +283,12 @@ export default function Workspace({ me }: { me: User }) {
         <p>
           <Cloud /> {size(usage)} in file versions
         </p>
-        <button onClick={logout}>
-          <LogOut />
-          Sign out
-        </button>
+        {import.meta.env.MODE !== "pages" && (
+          <button onClick={logout}>
+            <LogOut />
+            Sign out
+          </button>
+        )}
       </aside>
       <main id="files">
         <header>
@@ -347,7 +365,9 @@ export default function Workspace({ me }: { me: User }) {
             <section>
               {role !== "Viewer" && role !== "Member" && !space.private && (
                 <button className="primary" onClick={invite}>
-                  Invite teammate
+                  {import.meta.env.MODE === "pages"
+                    ? "Add teammate"
+                    : "Invite teammate"}
                 </button>
               )}
               {space.members.map((m) => (
@@ -496,7 +516,7 @@ export default function Workspace({ me }: { me: User }) {
                   <a
                     className="primary flex items-center gap-2"
                     href={download(item)}
-                    download
+                    download={item.name}
                   >
                     <Download />
                     Download
@@ -607,7 +627,10 @@ export default function Workspace({ me }: { me: User }) {
                   )}
                   {item.versions.map((v, i) => (
                     <div key={v.id} className="line">
-                      <a download href={download(item) + "?version=" + v.id}>
+                      <a
+                        download={item.name}
+                        href={v.url || download(item) + "?version=" + v.id}
+                      >
                         v{item.versions.length - i} · {size(v.size)}
                       </a>
                       {i > 0 && write && (
@@ -623,8 +646,9 @@ export default function Workspace({ me }: { me: User }) {
                       )}
                     </div>
                   ))}
-                  {write && (
+                  {write && import.meta.env.MODE !== "pages" && (
                     <>
+                      {" "}
                       <button
                         onClick={async () => {
                           const hours = Number(

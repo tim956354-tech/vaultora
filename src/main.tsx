@@ -8,6 +8,9 @@ import { z } from "zod";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import { api, qc, problem, HttpError, type User } from "./api";
+const DemoBar = lazy(() =>
+  import("./demo/Bar").then((m) => ({ default: m.DemoBar })),
+);
 const Workspace = lazy(() => import("./Workspace"));
 const schema = z.object({
   email: z.email(),
@@ -46,7 +49,12 @@ function Auth() {
   return (
     <main className="gate">
       <form onSubmit={handleSubmit((v) => login(v))}>
-        <img width="44" height="44" src="/logo.svg" alt="" />
+        <img
+          width="44"
+          height="44"
+          src={import.meta.env.BASE_URL + "logo.svg"}
+          alt=""
+        />
         <h1>{document.title}</h1>
         {signup && (
           <label>
@@ -97,6 +105,20 @@ function Auth() {
   );
 }
 function Home() {
+  useEffect(() => {
+    if (import.meta.env.MODE !== "pages") return;
+    let active = true;
+    void import("./demo/store").then(({ changes }) => {
+      if (active && changes)
+        changes.onmessage = (e) => {
+          if (e.data === "reset") location.replace(import.meta.env.BASE_URL);
+          else void qc.invalidateQueries();
+        };
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ["me"],
     queryFn: async () => {
@@ -141,8 +163,9 @@ function Notice() {
 }
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={qc}>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Suspense fallback={<div className="skeleton">Loading…</div>}>
+        {import.meta.env.MODE === "pages" && <DemoBar />}
         <Routes>
           <Route path="*" element={<Home />} />
         </Routes>

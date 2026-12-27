@@ -15,6 +15,10 @@ export async function api<T = unknown>(
   body?: unknown,
   method = body ? "POST" : "GET",
 ): Promise<T> {
+  if (import.meta.env.MODE === "pages") {
+    const { request } = await import("./demo/request");
+    return (await request(path, body, method)) as T;
+  }
   const form = body instanceof FormData;
   const r = await fetch("/api/" + path, {
     method,

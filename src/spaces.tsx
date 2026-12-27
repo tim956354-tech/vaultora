@@ -34,6 +34,15 @@ export function useSpaces(me: User) {
     select(s.id);
   }
   async function invite() {
+    if (import.meta.env.MODE === "pages") {
+      const name = prompt("Add a local demo teammate by name")?.trim();
+      if (name) {
+        await api("invite", { name, spaceId: space?.id });
+        await refresh();
+        toast("Added to this browser demo");
+      }
+      return;
+    }
     const email = prompt("Invite by account email")?.trim();
     if (email) {
       const access = prompt("Choose Viewer or Member", "Viewer");
