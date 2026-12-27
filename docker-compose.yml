@@ -2,12 +2,17 @@ services:
   keys:
     image: node:24-bookworm-slim
     volumes: ["keys:/keys"]
-    command: ["node","-e","const f=require('fs'); for(const name of ['db','demo','store']) if(!f.existsSync('/keys/'+name)) f.writeFileSync('/keys/'+name,require('crypto').randomBytes(24).toString('hex'))"]
+    command:
+      [
+        "node",
+        "-e",
+        "const f=require('fs'); for(const name of ['db','demo','store']) if(!f.existsSync('/keys/'+name)) f.writeFileSync('/keys/'+name,require('crypto').randomBytes(24).toString('hex'))",
+      ]
   db:
     image: postgres:17
     depends_on:
-      keys: {condition: service_completed_successfully}
-    volumes: ["pg:/var/lib/postgresql/data","keys:/keys:ro"]
+      keys: { condition: service_completed_successfully }
+    volumes: ["pg:/var/lib/postgresql/data", "keys:/keys:ro"]
     environment:
       POSTGRES_PASSWORD_FILE: /keys/db
       POSTGRES_DB: vaultora
@@ -19,16 +24,21 @@ services:
   storage:
     image: chrislusf/seaweedfs:4.59
     depends_on:
-      keys: {condition: service_completed_successfully}
-    volumes: ["objects:/data","keys:/keys:ro"]
-    entrypoint: ["/bin/sh","-c","export AWS_ACCESS_KEY_ID=vaultora AWS_SECRET_ACCESS_KEY=$$(cat /keys/store); exec weed mini -dir=/data -bucket=vaultora"]
+      keys: { condition: service_completed_successfully }
+    volumes: ["objects:/data", "keys:/keys:ro"]
+    entrypoint:
+      [
+        "/bin/sh",
+        "-c",
+        "export AWS_ACCESS_KEY_ID=vaultora AWS_SECRET_ACCESS_KEY=$$(cat /keys/store); exec weed mini -dir=/data -bucket=vaultora",
+      ]
   app:
     build: .
     ports: ["127.0.0.1:4412:4412"]
     volumes: ["keys:/keys:ro"]
     depends_on:
-      db: {condition: service_healthy}
-      storage: {condition: service_started}
+      db: { condition: service_healthy }
+      storage: { condition: service_started }
     environment:
       PORT: "4412"
       ORIGIN: http://127.0.0.1:4412

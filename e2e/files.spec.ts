@@ -10,14 +10,11 @@ test("upload and download original bytes", async ({ page }) => {
   page.once("dialog", (d) => d.accept("Private"));
   await page.getByText("Personal drive").click();
   const file = Buffer.from("Read this in April.");
-  await page
-    .locator("input[type=file]")
-    .first()
-    .setInputFiles({
-      name: "Letter.txt",
-      mimeType: "text/plain",
-      buffer: file,
-    });
+  await page.locator("input[type=file]").first().setInputFiles({
+    name: "Letter.txt",
+    mimeType: "text/plain",
+    buffer: file,
+  });
   await expect(page.getByText("Letter.txt").first()).toBeVisible();
   await page.reload();
 
@@ -26,13 +23,11 @@ test("upload and download original bytes", async ({ page }) => {
   await page.getByRole("link", { name: "Download", exact: true }).click();
   const result = await event;
   expect(await readFile(await result.path())).toEqual(file);
-  await page
-    .getByLabel("Upload new version")
-    .setInputFiles({
-      name: "Letter.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("New draft"),
-    });
+  await page.getByLabel("Upload new version").setInputFiles({
+    name: "Letter.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("New draft"),
+  });
   await page.getByText("Restore version").click();
   await expect(page.getByText(/^v3 /)).toBeVisible();
   const path = await page

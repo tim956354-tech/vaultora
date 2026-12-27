@@ -36,7 +36,9 @@ export function useSpaces(me: User) {
   async function invite() {
     const email = prompt("Invite by account email")?.trim();
     if (email) {
-      const access=prompt("Choose Viewer or Member","Viewer");if(!access)return; await api("invite", { email, spaceId: space?.id,role:access });
+      const access = prompt("Choose Viewer or Member", "Viewer");
+      if (!access) return;
+      await api("invite", { email, spaceId: space?.id, role: access });
       toast("Invitation ready in their account");
     }
   }
@@ -72,4 +74,3 @@ export function useSpaces(me: User) {
   );
   return { data, space, role, select, create, invite, invitations, start };
 }
-
