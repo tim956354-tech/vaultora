@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { test, expect } from "vitest";
 import request from "supertest";
 import { app, finish, hash, password, db } from "../server/core.ts";

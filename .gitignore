@@ -11,3 +11,6 @@ coverage/
 *.tsbuildinfo
 data/
 dist-pages/
+
+.netlify/
+dist-cloud/

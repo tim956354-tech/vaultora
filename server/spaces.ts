@@ -46,6 +46,14 @@ api.post("/invite", async (r, s) => {
     .object({ email, spaceId: id, role: teamRoles.default("Member") })
     .parse(r.body);
   const m = await member(data.spaceId, s.locals.user.id, true);
+  if (
+    process.env.NETLIFY_DB_URL &&
+    !(await db.user.findUnique({
+      where: { email: data.email },
+      select: { id: true },
+    }))
+  )
+    fail(400, "Ask your teammate to register before sending an invitation");
   if (m.role !== "Owner" && data.role === "Admin") fail();
   if (
     await db.member.count({

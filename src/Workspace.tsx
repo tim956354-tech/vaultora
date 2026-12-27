@@ -179,6 +179,13 @@ export default function Workspace({ me }: { me: User }) {
   async function upload(files: FileList | null, replace?: number) {
     if (!write || !files || progress !== undefined) return;
     const queue = Array.from(files);
+    if (
+      import.meta.env.MODE === "cloud" &&
+      queue.some((f) => f.size >= 3 * 1024 * 1024)
+    ) {
+      toast("Choose files smaller than 3 MB each.");
+      return;
+    }
     set(0);
     try {
       for (const file of queue) {

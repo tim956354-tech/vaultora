@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { app, db, origin, finish } from "./core.ts";
 import "./routes.ts";
 finish();

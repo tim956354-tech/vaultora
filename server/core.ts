@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma } from "../generated/client.ts";
 import express, { type Request, type ErrorRequestHandler } from "express";
@@ -9,16 +8,19 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { resolve } from "node:path";
 
+export const cloud = Boolean(process.env.NETLIFY_DB_URL);
 export const db = new PrismaClient({
   adapter: new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-    max: 10,
+    connectionString: process.env.NETLIFY_DB_URL || process.env.DATABASE_URL,
+    max: cloud ? 2 : 10,
+    idleTimeoutMillis: cloud ? 3000 : 10000,
   }),
 });
 export const app = express(),
   api = express.Router(),
-  origin = process.env.ORIGIN!;
+  origin = cloud ? new URL(process.env.URL!).origin : process.env.ORIGIN!;
 export const demo =
+  !cloud &&
   process.env.DEMO === "true" &&
   /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
 export function fail(status = 403, message = "Access denied"): never {

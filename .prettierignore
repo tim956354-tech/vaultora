@@ -4,3 +4,6 @@ test-results
 package-lock.json
 playwright-report
 dist-pages/
+
+.netlify/
+dist-cloud/

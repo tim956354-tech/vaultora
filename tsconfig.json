@@ -11,5 +11,5 @@
     "jsx": "react-jsx",
     "types": ["node", "vite/client"]
   },
-  "include": ["server", "src", "tests", "e2e", "*.ts"]
+  "include": ["netlify/functions", "server", "src", "tests", "e2e", "*.ts"]
 }

@@ -104,12 +104,12 @@ api.post("/items", upload, async (r, s) => {
             versions: version ? { create: version } : undefined,
           },
         });
-    s.json({ id: saved.id, name: saved.name, kind: saved.kind });
-    void record(
+    await record(
       spaceId,
       s,
       (replace ? "Version uploaded for " : "Created ") + saved.name,
     ).catch(() => console.warn("Audit unavailable"));
+    s.json({ id: saved.id, name: saved.name, kind: saved.kind });
   } catch (e) {
     if (version) await remove(version.object);
     throw e;

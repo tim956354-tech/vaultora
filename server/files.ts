@@ -2,7 +2,12 @@ import multer from "multer";
 import { fileTypeFromBuffer } from "file-type";
 import { fail } from "./core.ts";
 export const upload = multer({
-  limits: { fileSize: 16 * 1024 * 1024, fields: 8, files: 1, fieldSize: 8192 },
+  limits: {
+    fileSize: (process.env.NETLIFY_DB_URL ? 3 : 16) * 1024 * 1024,
+    fields: 8,
+    files: 1,
+    fieldSize: 8192,
+  },
 }).single("file");
 export async function inspect(file: Express.Multer.File) {
   const bytes = file.buffer;

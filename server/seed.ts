@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { hash, password, demo, db } from "./core.ts";
 import { put } from "./store.ts";
 import PDFDocument from "pdfkit";

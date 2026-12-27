@@ -2,6 +2,10 @@
 
 A private team library with immutable file versions, scoped downloads and time-limited sharing.
 
+[**Open the live app →**](https://vaultora-tim956354.netlify.app/)
+
+Create an account or sign in to store files across devices. Netlify Blobs stores file contents and PostgreSQL tracks versions and access. Files must be smaller than 3 MiB each.
+
 [**Open the interactive demo →**](https://tim956354-tech.github.io/vaultora/)
 
 The GitHub Pages edition runs in your browser using sample data and IndexedDB. Changes stay on this device. Use Reset to start over. Try a file upload, a new version and a restore. Public sharing and cloud storage require the server.
@@ -75,3 +79,9 @@ Local uploads support JPG, PNG, WebP, PDF, TXT, WAV, MP3 and MP4 up to 16 MiB. M
 ## Roadmap
 
 Add resumable streaming uploads, automated quarantine, orphan cleanup and verified email.
+
+## Netlify deployment
+
+The production build runs `npm run generate` and `npm run build:cloud` with Node 24. The publish directory is `dist-cloud`. Netlify Functions forwards `/api/*` to Express. Each site has a separate managed PostgreSQL database. The function uses the platform-provided `NETLIFY_DB_URL` and canonical site URL, with demo sign-in disabled.
+
+Deploy a clean checkout with `netlify deploy --prod` after linking the correct site. Keep database changes in sync between Prisma and `netlify/database/migrations`. Check `/api/health` and `/api/config` after deployment. GitHub Pages builds the independent browser demo.

@@ -5,6 +5,8 @@ export default [
     ignores: [
       "dist/**",
       "dist-pages/**",
+      ".netlify/**",
+      "dist-cloud/**",
       "generated/**",
       "test-results/**",
       "playwright-report/**",
