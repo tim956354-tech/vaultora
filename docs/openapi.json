@@ -16,7 +16,8 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/config": {
@@ -30,39 +31,8 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
-        }
-      }
-    },
-    "/api/auth/{mode}": {
-      "post": {
-        "summary": "POST /api/auth/{mode}",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "mode",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-App",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["1"]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "4XX": {
-            "description": "Invalid input or insufficient access"
-          }
-        }
+        },
+        "security": []
       }
     },
     "/api/me": {
@@ -100,6 +70,17 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
         }
       }
     },
@@ -124,6 +105,24 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
         }
       }
     },
@@ -136,7 +135,9 @@
             "name": "space",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           }
         ],
@@ -171,6 +172,67 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spaceId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "parent": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2000,
+                    "pattern": "^https?://"
+                  }
+                },
+                "required": ["spaceId", "name"]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spaceId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "parent": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "replace": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": ["spaceId", "file"]
+              }
+            }
+          }
         }
       }
     },
@@ -183,13 +245,42 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
+          },
+          {
+            "name": "preview",
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "in": "query",
+            "required": false
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
@@ -206,7 +297,9 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           },
           {
@@ -225,6 +318,51 @@
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "parent": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 15
+                  },
+                  "trashed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -238,7 +376,9 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           },
           {
@@ -257,6 +397,17 @@
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
           }
         }
       }
@@ -270,7 +421,9 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           },
           {
@@ -289,6 +442,24 @@
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": ["version"]
+              }
+            }
           }
         }
       }
@@ -302,7 +473,9 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           },
           {
@@ -322,6 +495,24 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hours": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 168
+                  }
+                },
+                "required": ["hours"]
+              }
+            }
+          }
         }
       },
       "delete": {
@@ -332,7 +523,9 @@
             "name": "key",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
             }
           },
           {
@@ -370,12 +563,21 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/spaces": {
@@ -411,6 +613,27 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "private": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
         }
       }
     },
@@ -434,6 +657,33 @@
           },
           "4XX": {
             "description": "Invalid input or insufficient access"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "spaceId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": ["Admin", "Member", "Viewer"]
+                  }
+                },
+                "required": ["email", "spaceId"]
+              }
+            }
           }
         }
       }
@@ -459,6 +709,24 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": ["id"]
+              }
+            }
+          }
         }
       }
     },
@@ -483,8 +751,194 @@
           "4XX": {
             "description": "Invalid input or insufficient access"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spaceId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "userId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": ["Admin", "Member", "Viewer"]
+                  }
+                },
+                "required": ["spaceId", "userId", "role"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "POST /api/auth/login",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-App",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Invalid input or insufficient access"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "POST /api/auth/register",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-App",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Invalid input or insufficient access"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": ["email", "password", "name"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/demo": {
+      "post": {
+        "summary": "POST /api/auth/demo",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-App",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Invalid input or insufficient access"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
         }
       }
     }
-  }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4412"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "vaultora-sid4412",
+        "description": "Local demo cookie. The suffix changes with the explicit port in ORIGIN."
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ]
 }
